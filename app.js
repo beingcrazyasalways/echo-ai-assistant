@@ -138,19 +138,39 @@ function seedDemoTasks() {
 }
 
 function loadState() {
-  if (!storageHas(TASKS_KEY)) {
+  try {
+    if (!storageHas(TASKS_KEY)) {
+      tasks = seedDemoTasks();
+      history = [];
+      plan = null;
+      saveAll();
+    } else {
+      tasks = storageGet(TASKS_KEY);
+      history = storageGet(HISTORY_KEY) || [];
+      plan = storageGet(PLAN_KEY) || null;
+      if (!Array.isArray(tasks)) {
+        /* Corrupt or legacy stored value — treat as a first load and reseed. */
+        tasks = seedDemoTasks();
+        saveAll();
+      }
+    }
+  } catch (e) {
+    /* Storage unavailable or unexpected failure: fall back to in-memory seeds
+       so the demo (and the Add task form) always works. */
     tasks = seedDemoTasks();
     history = [];
     plan = null;
-    saveAll();
-  } else {
-    tasks = storageGet(TASKS_KEY) || [];
-    history = storageGet(HISTORY_KEY) || [];
-    plan = storageGet(PLAN_KEY) || null;
   }
   if (!Array.isArray(tasks)) tasks = [];
   if (!Array.isArray(history)) history = [];
   if (plan && plan.date !== todayStr()) plan = null; /* stale plan from another day */
+}
+
+var stateLoaded = false;
+function ensureState() {
+  if (stateLoaded) return;
+  stateLoaded = true;
+  loadState();
 }
 
 /* ---------- Scoring / analysis ---------- */
@@ -651,8 +671,55 @@ function updateDetectedCategory() {
   el.textContent = 'ECHO detects: ' + d.category + (d.keyword ? ' (matched “' + d.keyword + '”)' : ' (default — no keyword matched)');
 }
 
+function handleTaskSubmit(ev) {
+  /* preventDefault FIRST: the form must never fall back to a native GET
+     submission (which reloads the page and loses the task). */
+  ev.preventDefault();
+  ensureState();
+  var title = $('taskTitle').value.trim();
+  if (!title) {
+    $('formError').hidden = false;
+    $('taskTitle').focus();
+    return;
+  }
+  $('formError').hidden = true;
+  var notes = $('taskNotes').value.trim();
+  var chosen = $('taskCategory').value;
+  var category = chosen === 'Auto' ? categorise(title + ' ' + notes).category : chosen;
+  var mins = parseInt($('taskMins').value, 10);
+  if (isNaN(mins) || mins < 5) mins = 30;
+  if (mins > 480) mins = 480;
+
+  tasks.unshift({
+    id: uid(), title: title, notes: notes,
+    due: $('taskDue').value || todayStr(),
+    time: $('taskTime').value || '',
+    mins: mins,
+    priority: $('taskPriority').value,
+    energy: $('taskEnergy').value,
+    category: category,
+    status: 'open', createdAt: Date.now(), completedAt: null, isDemo: false
+  });
+  saveAll();
+  try { renderAll(); } catch (e) { try { renderTasks(); } catch (e2) { /* task is saved regardless */ } }
+  showToast('Added to ' + category + ': “' + title + '”.');
+
+  $('taskTitle').value = '';
+  $('taskNotes').value = '';
+  $('taskTime').value = '';
+  $('detectedCat').textContent = '';
+  $('taskTitle').focus();
+}
+
+/* Bind the submit handler immediately. This script sits at the end of <body>,
+   so the form already exists; binding now (instead of waiting for
+   DOMContentLoaded + state load) closes every window in which a click could
+   trigger a native form submission. */
+var taskFormEl = $('taskForm');
+if (taskFormEl) taskFormEl.addEventListener('submit', handleTaskSubmit);
+
 function init() {
-  loadState();
+  ensureState();
 
   var dueInput = $('taskDue');
   dueInput.value = todayStr();
@@ -660,43 +727,6 @@ function init() {
   $('taskTitle').addEventListener('input', updateDetectedCategory);
   $('taskNotes').addEventListener('input', updateDetectedCategory);
   $('taskCategory').addEventListener('change', updateDetectedCategory);
-
-  $('taskForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var title = $('taskTitle').value.trim();
-    if (!title) {
-      $('formError').hidden = false;
-      $('taskTitle').focus();
-      return;
-    }
-    $('formError').hidden = true;
-    var notes = $('taskNotes').value.trim();
-    var chosen = $('taskCategory').value;
-    var category = chosen === 'Auto' ? categorise(title + ' ' + notes).category : chosen;
-    var mins = parseInt($('taskMins').value, 10);
-    if (isNaN(mins) || mins < 5) mins = 30;
-    if (mins > 480) mins = 480;
-
-    tasks.unshift({
-      id: uid(), title: title, notes: notes,
-      due: $('taskDue').value || todayStr(),
-      time: $('taskTime').value || '',
-      mins: mins,
-      priority: $('taskPriority').value,
-      energy: $('taskEnergy').value,
-      category: category,
-      status: 'open', createdAt: Date.now(), completedAt: null, isDemo: false
-    });
-    saveAll();
-    renderAll();
-    showToast('Added to ' + category + ': “' + title + '”.');
-
-    $('taskTitle').value = '';
-    $('taskNotes').value = '';
-    $('taskTime').value = '';
-    $('detectedCat').textContent = '';
-    $('taskTitle').focus();
-  });
 
   /* Filters */
   document.querySelectorAll('.chip-filter').forEach(function (chip) {
@@ -795,7 +825,13 @@ function init() {
     showToast(before === tasks.length ? 'No demo tasks to clear.' : 'Demo tasks cleared. The list is yours now.');
   });
 
-  renderAll();
+  try { renderAll(); } catch (e) { try { renderTasks(); } catch (e2) { /* form binding above is unaffected */ } }
 }
 
-document.addEventListener('DOMContentLoaded', init);
+/* Boot immediately if the DOM is already parsed (e.g. script loaded late),
+   otherwise wait for DOMContentLoaded. The submit handler is already bound. */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
