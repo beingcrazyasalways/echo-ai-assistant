@@ -1,8 +1,27 @@
-# ECHO AI — Intelligent Work Assistant
+# The Dawn Desk — ECHO AI (Workshop No. 1)
 
-A working front-end demo of an AI-style work assistant that helps you capture tasks, understand what to do next, and plan a realistic day — without burning out.
+**Part of [The Builder's Atlas](https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects)** — Suryansh Thakur's playable portfolio. Workshop No. 1 of 8.
 
-![Status](https://img.shields.io/badge/status-working%20demo-8b5cf6) ![Stack](https://img.shields.io/badge/stack-HTML%20%7C%20CSS%20%7C%20Vanilla%20JS-22d3ee)
+A working front-end demo of an AI-style work assistant that helps you capture tasks, understand what to do next, and plan a realistic day — without burning out. In the Atlas it is **The Dawn Desk**: a calm morning planner with a thin sunrise arc, a day-timeline ribbon, and soft rounded cards.
+
+> **Honest framing:** front-end demo — sample data, runs locally in your browser (`localStorage`). There is no backend, no account, and no live AI or API call. The "intelligence" is transparent client-side logic (scoring, heuristics and scheduling rules) that you can read in `app.js`.
+
+## Workshop identity & palette
+
+- **Workshop:** No. 1 — The Dawn Desk · ECHO AI — Intelligent Work Assistant
+- **Fonts:** Fraunces (display) + Nunito Sans (body), via Google Fonts
+- **Motif:** sun-arc line-work, day-timeline ribbon (06:00 Dawn → 19:00 Rest), dashed route divider, stamp-in title
+- **Dual theme:** dark "Midnight Atlas" (default) and light "Daylight Atlas", toggled with the **◐ Theme** button in the Atlas strip; your choice persists in `localStorage` (`atlas-theme`)
+
+| Token | Midnight (dark) | Daylight (light) |
+|---|---|---|
+| Background | `#0B0C0E` | `#FAF8F3` |
+| Panel | `#141619` | `#FFFFFF` |
+| Raised | `#1C1F23` | `#F1EEE6` |
+| Hairline | `#2A2E33` | `#E2DED3` |
+| Text | `#EDE9E1` | `#17181A` |
+| Muted | `#9BA1A8` | `#5C6268` |
+| Accent (Dawn Apricot) | `#E8B08A` | `#B96F3E` |
 
 ## What it does
 
@@ -41,64 +60,42 @@ This repository is an **honest front-end demo/rebuild of that capstone concept**
 - Well-being panel: load assessment, priority-pressure warning, break tracking, streak encouragement
 - Sample starter tasks on first load, clearly labelled as demo data and removable in one click
 - Keyboard friendly (Enter to add), accessible labels and live regions, `prefers-reduced-motion` respected
-- Fully responsive dark premium UI with a violet → cyan gradient theme
+- Dual theme (Midnight / Daylight Atlas), responsive from phones to large displays, 44px+ touch targets
 
 ## Tech used
 
 - **HTML5** — semantic markup, accessible form labels and ARIA live regions
-- **CSS3** — custom properties, gradients, responsive grid, progress ring (SVG), reduced-motion support
-- **Vanilla JavaScript** — no frameworks; keyword categorisation, task scoring, scheduling engine, DOM rendering
+- **CSS3** — custom properties for dual theming, responsive grid, progress ring (SVG), reduced-motion support
+- **Vanilla JavaScript** — no frameworks; keyword categorisation, task scoring, scheduling engine, DOM rendering. All user-entered text is escaped (`escapeHtml`) before DOM insertion
 - **localStorage** — guarded persistence for tasks, completion history (streaks) and the daily plan, with an in-memory fallback
-- **Google Fonts** (Inter + Sora) via CDN
+- **Google Fonts** (Fraunces + Nunito Sans) via CDN — the only external requests; a strict Content-Security-Policy meta tag allows only this origin and Google Fonts
 
 ## How to run
 
 No build step and no dependencies.
 
-**Option 1 — just open it:**
-
-```bash
-# clone or download this folder, then open:
-index.html
-```
-
-Double-click `index.html` in your file manager, or open it in any modern browser.
+**Option 1 — just open it:** double-click `index.html` in your file manager, or open it in any modern browser.
 
 **Option 2 — any static server:**
 
 ```bash
-# Python
 python3 -m http.server 8000
-
-# Node (if you have it)
-npx serve .
+# then visit http://localhost:8000
 ```
-
-Then visit `http://localhost:8000`.
 
 **Option 3 — GitHub Pages:** push this folder to a GitHub repository, then enable **Settings → Pages → Deploy from branch** (root folder). The app works as-is on Pages since it is fully static.
 
 > Note: tasks are stored in your browser's localStorage, per browser/origin. Clearing site data resets the demo (sample tasks will load again on next visit).
 
-## Screenshots
-
-<!-- Replace these placeholders with real screenshots after deploying. -->
-
-| View | Screenshot |
-| --- | --- |
-| Dashboard & stats header | _Placeholder — add `screenshots/dashboard.png`_ |
-| ECHO suggestions panel | _Placeholder — add `screenshots/suggestions.png`_ |
-| Time-blocked day plan | _Placeholder — add `screenshots/day-plan.png`_ |
-| Mobile layout | _Placeholder — add `screenshots/mobile.png`_ |
-
 ## Project structure
 
 ```
 echo-ai-assistant/
-├── index.html   # Page structure: stats, task form, task list, suggestions, day plan
-├── style.css    # Dark violet→cyan theme, responsive layout, progress ring
-├── app.js       # Categorisation, scoring, suggestions engine, day planner, storage
-└── README.md    # This file
+├── index.html    # Atlas strip, Dawn Desk masthead, stats, task form, task list, suggestions, day plan
+├── style.css     # Dual-theme Midnight/Daylight Atlas styling, sun-arc motif, responsive layout
+├── theme-init.js # Sets data-theme before paint (stored choice → system preference → dark) and wires the ◐ Theme toggle
+├── app.js        # Categorisation, scoring, suggestions engine, day planner, storage (unchanged from the original build)
+└── README.md     # This file
 ```
 
 ## How the "intelligence" works
@@ -120,7 +117,7 @@ echo-ai-assistant/
 ## Author
 
 **Suryansh Thakur** — B.Tech, Computer Science & Engineering (Cyber Security), Lovely Professional University.
-Front-end demo/rebuild of the ECHO AI capstone concept.
+Front-end demo/rebuild of the ECHO AI capstone concept. Part of [The Builder's Atlas](https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects).
 
 ## License
 
