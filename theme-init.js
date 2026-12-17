@@ -1,4 +1,15 @@
 (function () {
+  /* Early language: ?lang= -> localStorage 'atlas-lang' -> navigator ja -> en.
+     Sets <html lang/data-lang> before first paint; AtlasI18n (i18n.js) takes over after. */
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    var L = null;
+    if (q === 'ja' || q === 'en') { L = q; try { localStorage.setItem('atlas-lang', q); } catch (e) {} }
+    if (!L) { try { var s = localStorage.getItem('atlas-lang'); if (s === 'ja' || s === 'en') L = s; } catch (e) {} }
+    if (!L) { L = ((navigator.language || '').toLowerCase().indexOf('ja') === 0) ? 'ja' : 'en'; }
+    document.documentElement.setAttribute('lang', L);
+    document.documentElement.setAttribute('data-lang', L);
+  } catch (e) {}
   try {
     var t = localStorage.getItem('atlas-theme');
     if (t !== 'light' && t !== 'dark') {
@@ -14,7 +25,14 @@
     function sync() {
       var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
       b.setAttribute('aria-pressed', cur === 'light' ? 'true' : 'false');
-      b.setAttribute('aria-label', 'Theme: ' + cur + '. Activate to switch theme.');
+      var label = 'Theme: ' + cur + '. Activate to switch theme.';
+      try {
+        if (window.AtlasI18n) {
+          var themeWord = window.AtlasI18n.t(cur === 'light' ? 'common.themeLight' : 'common.themeDark');
+          label = window.AtlasI18n.t('common.themeAria', { theme: themeWord });
+        }
+      } catch (e) {}
+      b.setAttribute('aria-label', label);
     }
     b.addEventListener('click', function () {
       var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -23,6 +41,7 @@
       sync();
     });
     sync();
+    document.addEventListener('atlas:langchange', sync);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind);

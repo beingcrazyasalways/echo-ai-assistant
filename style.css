@@ -5,8 +5,8 @@
   --accent:#E8B08A;--accent-text:#E8B08A;--accent-ink:#171310;
   --ok:#8FD0A8;--warn:#E9C46A;--bad:#E88A7A;--info:#9DB8D2;
   --shadow:0 18px 44px rgba(0,0,0,.38);--radius:18px;
-  --font-body:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'Nunito Sans',system-ui,-apple-system,'Segoe UI','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;
+  --font-display:'Fraunces',Georgia,'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;
 }
 :root[data-theme="light"]{
   --bg:#FAF8F3;--panel:#FFFFFF;--raised:#F1EEE6;--line:#E2DED3;
@@ -222,3 +222,20 @@ textarea{resize:vertical}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Language switcher (AtlasI18n) */
+.lang-switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--raised)}
+.lang-btn{min-height:44px;min-width:56px;flex:0 0 auto;text-align:center;padding:8px 12px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
+.lang-btn:hover{color:var(--text)}
+.lang-btn[aria-pressed="true"]{background:var(--accent-text);color:var(--accent-ink)}
+.lang-btn[aria-pressed="true"]:hover{color:var(--accent-ink)}
+.atlas-strip-text{min-width:0;overflow-wrap:anywhere}
+/* Japanese layout safety */
+html[lang="ja"] body{line-height:1.7}
+html[lang="ja"] .masthead-eyebrow,html[lang="ja"] .stat-label,html[lang="ja"] .s-kind,html[lang="ja"] .brand-workshop{letter-spacing:.04em}
+html[lang="ja"] .stamp-title,html[lang="ja"] .card h2,html[lang="ja"] .suggestion h3,html[lang="ja"] .block-title{overflow-wrap:anywhere}
+html[lang="ja"] .btn,html[lang="ja"] .chip,html[lang="ja"] .btn-icon{white-space:normal}
+html[lang="ja"] .count-pill{white-space:normal}
+
+#suggestions{min-height:96px}
+#wellbeing{min-height:96px}

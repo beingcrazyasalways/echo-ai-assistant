@@ -6,6 +6,8 @@ A working front-end demo of an AI-style work assistant that helps you capture ta
 
 > **Honest framing:** front-end demo — sample data, runs locally in your browser (`localStorage`). There is no backend, no account, and no live AI or API call. The "intelligence" is transparent client-side logic (scoring, heuristics and scheduling rules) that you can read in `app.js`.
 
+> **Languages / 言語:** This demo is bilingual — use the **EN / 日本語** switcher in the Atlas strip, or open it with `?lang=ja` (English: `?lang=en`). The choice is remembered on this device (`localStorage` key `atlas-lang`). Task categories, priorities and stored data stay in canonical English internally; only display text changes, and tasks you typed are never translated. / このデモは英語・日本語の2言語対応です。アトラスストリップの **EN / 日本語** スイッチャー、または `?lang=ja` で開いてください（英語は `?lang=en`）。選択はこのデバイスに保存されます（`localStorage` の `atlas-lang`）。カテゴリや優先度などの内部データは英語のまま保持され、表示テキストのみが切り替わります。入力したタスクが翻訳されることはありません。
+
 ## Workshop identity & palette
 
 - **Workshop:** No. 1 — The Dawn Desk · ECHO AI — Intelligent Work Assistant

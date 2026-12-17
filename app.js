@@ -27,6 +27,56 @@ function storageHas(key) {
   catch (e) { return Object.prototype.hasOwnProperty.call(memoryStore, key); }
 }
 
+/* ---------- i18n (AtlasI18n; canonical IDs stay English) ---------- */
+function t(key, vars) {
+  return window.AtlasI18n ? window.AtlasI18n.t(key, vars) : key;
+}
+function isJa() { return !!(window.AtlasI18n && window.AtlasI18n.lang === 'ja'); }
+function catLabel(c) {
+  var m = { Work: t('echo.cat.Work'), Study: t('echo.cat.Study'), Personal: t('echo.cat.Personal'), Health: t('echo.cat.Health') };
+  return m[c] || c;
+}
+function priLabel(p) {
+  var m = { High: t('echo.pri.High'), Medium: t('echo.pri.Medium'), Low: t('echo.pri.Low') };
+  return m[p] || p;
+}
+function energyLabel(e) {
+  var m = { High: t('echo.energy.High'), Medium: t('echo.energy.Medium'), Low: t('echo.energy.Low') };
+  return m[e] || e;
+}
+function seedTitle(key) {
+  var m = {
+    report: t('echo.seed.report.title'), tickets: t('echo.seed.tickets.title'),
+    study: t('echo.seed.study.title'), bug: t('echo.seed.bug.title'),
+    gym: t('echo.seed.gym.title'), meditate: t('echo.seed.meditate.title'),
+    groceries: t('echo.seed.groceries.title'), walk: t('echo.walk.title')
+  };
+  return m[key] || null;
+}
+function seedNotes(key) {
+  var m = {
+    report: t('echo.seed.report.notes'), tickets: t('echo.seed.tickets.notes'),
+    study: t('echo.seed.study.notes'), bug: t('echo.seed.bug.notes'),
+    gym: t('echo.seed.gym.notes'), meditate: t('echo.seed.meditate.notes'),
+    groceries: t('echo.seed.groceries.notes'), walk: t('echo.walk.notes')
+  };
+  return m[key] || null;
+}
+/* Seed/demo tasks render from seedKey so they follow the UI language;
+   user-entered text is never translated. */
+function displayTitle(task) {
+  if (task && task.seedKey) { var s = seedTitle(task.seedKey); if (s) return s; }
+  return task ? task.title : '';
+}
+function displayNotes(task) {
+  if (task && task.seedKey) { var s = seedNotes(task.seedKey); if (s) return s; }
+  return task ? task.notes : '';
+}
+function breakIdea(idx) {
+  var m = [t('echo.plan.breakIdea0'), t('echo.plan.breakIdea1'), t('echo.plan.breakIdea2'), t('echo.plan.breakIdea3'), t('echo.plan.breakIdea4')];
+  return m[idx % m.length];
+}
+
 /* ---------- Date helpers ---------- */
 function pad(n) { return String(n).padStart(2, '0'); }
 function dateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -38,14 +88,14 @@ function addDaysStr(baseStr, days) {
   return dateStr(d);
 }
 function friendlyDate(s) {
-  if (!s) return 'No due date';
-  var t = todayStr();
-  if (s === t) return 'Today';
-  if (s === addDaysStr(t, 1)) return 'Tomorrow';
-  if (s === addDaysStr(t, -1)) return 'Yesterday';
+  if (!s) return t('echo.date.none');
+  var today = todayStr();
+  if (s === today) return t('echo.date.today');
+  if (s === addDaysStr(today, 1)) return t('echo.date.tomorrow');
+  if (s === addDaysStr(today, -1)) return t('echo.date.yesterday');
   var parts = s.split('-').map(Number);
   var d = new Date(parts[0], parts[1] - 1, parts[2]);
-  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(isJa() ? 'ja-JP' : undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 function dueDateTime(task) {
   if (!task.due) return null;
@@ -66,6 +116,7 @@ function isDueTodayOrOverdue(task) {
 function minutesToTime(mins) {
   var h = Math.floor(mins / 60) % 24;
   var m = mins % 60;
+  if (isJa()) return h + ':' + pad(m);
   var suffix = h >= 12 ? 'PM' : 'AM';
   var h12 = h % 12 === 0 ? 12 : h % 12;
   return h12 + ':' + pad(m) + ' ' + suffix;
@@ -78,10 +129,10 @@ function timeInputToMinutes(value) {
 
 /* ---------- Smart categorisation (keyword heuristics) ---------- */
 var CATEGORY_KEYWORDS = {
-  Work: ['meeting', 'report', 'email', 'client', 'project', 'deadline', 'presentation', 'code', 'coding', 'deploy', 'standup', 'call', 'review', 'crm', 'ticket', 'office', 'interview', 'resume', 'cv', 'proposal', 'invoice', 'bug', 'debug', 'sprint', 'manager', 'colleague', 'work'],
-  Study: ['study', 'read', 'assignment', 'exam', 'lecture', 'course', 'learn', 'practice', 'homework', 'revise', 'revision', 'tutorial', 'notes', 'class', 'quiz', 'research', 'chapter', 'certification', 'cybersecurity', 'python', 'dsa'],
-  Health: ['walk', 'gym', 'exercise', 'yoga', 'doctor', 'medicine', 'sleep', 'water', 'meditate', 'meditation', 'run', 'running', 'workout', 'therapy', 'stretch', 'health', 'dentist', 'breathing'],
-  Personal: ['buy', 'groceries', 'grocery', 'family', 'friend', 'birthday', 'bill', 'clean', 'travel', 'movie', 'shopping', 'gift', 'call mom', 'laundry', 'cook', 'dinner', 'bank', 'passport', 'home']
+  Work: ['meeting', 'report', 'email', 'client', 'project', 'deadline', 'presentation', 'code', 'coding', 'deploy', 'standup', 'call', 'review', 'crm', 'ticket', 'office', 'interview', 'resume', 'cv', 'proposal', 'invoice', 'bug', 'debug', 'sprint', 'manager', 'colleague', 'work', '会議', '報告', 'メール', 'クライアント', 'プロジェクト', '締切', 'プレゼン', 'コード', 'デプロイ', '打ち合わせ', '電話', 'レビュー', '請求書', '面接', '履歴書', '提案', 'バグ', '修正', '仕事', '業務', '資料', '連絡', 'レポート'],
+  Study: ['study', 'read', 'assignment', 'exam', 'lecture', 'course', 'learn', 'practice', 'homework', 'revise', 'revision', 'tutorial', 'notes', 'class', 'quiz', 'research', 'chapter', 'certification', 'cybersecurity', 'python', 'dsa', '勉強', '学習', '読書', '課題', '試験', '講義', 'コース', '練習', '宿題', '復習', '授業', '研究', '資格', 'ノート', 'テスト'],
+  Health: ['walk', 'gym', 'exercise', 'yoga', 'doctor', 'medicine', 'sleep', 'water', 'meditate', 'meditation', 'run', 'running', 'workout', 'therapy', 'stretch', 'health', 'dentist', 'breathing', '散歩', 'ジム', '運動', 'ヨガ', '病院', '薬', '睡眠', '水分', '瞑想', 'ランニング', 'ワークアウト', 'ストレッチ', '健康', '歯医者', '呼吸', 'トレーニング'],
+  Personal: ['buy', 'groceries', 'grocery', 'family', 'friend', 'birthday', 'bill', 'clean', 'travel', 'movie', 'shopping', 'gift', 'call mom', 'laundry', 'cook', 'dinner', 'bank', 'passport', 'home', '買い物', '家族', '友達', '誕生日', '掃除', '旅行', '映画', 'プレゼント', '洗濯', '料理', '夕食', '銀行', 'パスポート', '食材']
 };
 
 function categorise(text) {
@@ -101,7 +152,7 @@ function categorise(text) {
 
 /* ---------- State ---------- */
 var tasks = [];
-var history = []; /* array of YYYY-MM-DD strings with >=1 completion */
+var completionHistory = []; /* array of YYYY-MM-DD strings with >=1 completion */
 var plan = null;  /* { date, blocks: [...] } */
 var activeFilter = 'All';
 var toastTimer = null;
@@ -110,30 +161,40 @@ function uid() { return 't_' + Date.now().toString(36) + '_' + Math.random().toS
 
 function saveAll() {
   storageSet(TASKS_KEY, tasks);
-  storageSet(HISTORY_KEY, history);
+  storageSet(HISTORY_KEY, completionHistory);
   storageSet(PLAN_KEY, plan);
 }
 
+var SEED_BY_TITLE = {
+  'Prepare client report for review': 'report',
+  'Reply to support ticket emails': 'tickets',
+  'Study cybersecurity revision notes': 'study',
+  'Fix portfolio website bug': 'bug',
+  'Gym workout — legs and cardio': 'gym',
+  'Meditate for 10 minutes': 'meditate',
+  'Buy groceries for the week': 'groceries'
+};
+
 function seedDemoTasks() {
-  var t = todayStr();
-  var y = addDaysStr(t, -1);
-  var tm = addDaysStr(t, 1);
-  function mk(title, notes, due, time, mins, priority, energy) {
+  var today = todayStr();
+  var y = addDaysStr(today, -1);
+  var tm = addDaysStr(today, 1);
+  function mk(seedKey, title, notes, due, time, mins, priority, energy) {
     var detected = categorise(title + ' ' + notes);
     return {
-      id: uid(), title: title, notes: notes, due: due, time: time, mins: mins,
+      id: uid(), seedKey: seedKey, title: title, notes: notes, due: due, time: time, mins: mins,
       priority: priority, energy: energy, category: detected.category,
       status: 'open', createdAt: Date.now(), completedAt: null, isDemo: true
     };
   }
   return [
-    mk('Prepare client report for review', 'Summarise this week\'s CRM tickets and add conversion numbers.', t, '11:00', 45, 'High', 'High'),
-    mk('Reply to support ticket emails', 'Three open tickets waiting on a first response.', t, '10:00', 10, 'Medium', 'Low'),
-    mk('Study cybersecurity revision notes', 'Revise network security chapter before the mock test.', t, '16:00', 60, 'High', 'High'),
-    mk('Fix portfolio website bug', 'Mobile menu overlaps the hero heading.', y, '18:00', 25, 'High', 'Medium'),
-    mk('Gym workout — legs and cardio', 'Keep it light if the day runs long.', t, '19:00', 30, 'Medium', 'Medium'),
-    mk('Meditate for 10 minutes', 'A short reset between work blocks.', t, '13:00', 10, 'Low', 'Low'),
-    mk('Buy groceries for the week', 'Milk, vegetables, rice and fruit.', tm, '10:00', 20, 'Low', 'Low')
+    mk('report', 'Prepare client report for review', 'Summarise this week\'s CRM tickets and add conversion numbers.', today, '11:00', 45, 'High', 'High'),
+    mk('tickets', 'Reply to support ticket emails', 'Three open tickets waiting on a first response.', today, '10:00', 10, 'Medium', 'Low'),
+    mk('study', 'Study cybersecurity revision notes', 'Revise network security chapter before the mock test.', today, '16:00', 60, 'High', 'High'),
+    mk('bug', 'Fix portfolio website bug', 'Mobile menu overlaps the hero heading.', y, '18:00', 25, 'High', 'Medium'),
+    mk('gym', 'Gym workout — legs and cardio', 'Keep it light if the day runs long.', today, '19:00', 30, 'Medium', 'Medium'),
+    mk('meditate', 'Meditate for 10 minutes', 'A short reset between work blocks.', today, '13:00', 10, 'Low', 'Low'),
+    mk('groceries', 'Buy groceries for the week', 'Milk, vegetables, rice and fruit.', tm, '10:00', 20, 'Low', 'Low')
   ];
 }
 
@@ -141,12 +202,12 @@ function loadState() {
   try {
     if (!storageHas(TASKS_KEY)) {
       tasks = seedDemoTasks();
-      history = [];
+      completionHistory = [];
       plan = null;
       saveAll();
     } else {
       tasks = storageGet(TASKS_KEY);
-      history = storageGet(HISTORY_KEY) || [];
+      completionHistory = storageGet(HISTORY_KEY) || [];
       plan = storageGet(PLAN_KEY) || null;
       if (!Array.isArray(tasks)) {
         /* Corrupt or legacy stored value — treat as a first load and reseed. */
@@ -158,11 +219,16 @@ function loadState() {
     /* Storage unavailable or unexpected failure: fall back to in-memory seeds
        so the demo (and the Add task form) always works. */
     tasks = seedDemoTasks();
-    history = [];
+    completionHistory = [];
     plan = null;
   }
   if (!Array.isArray(tasks)) tasks = [];
-  if (!Array.isArray(history)) history = [];
+  /* Pre-i18n demo tasks have no seedKey: attach one by their known English
+     title so they follow the UI language. User tasks are never touched. */
+  tasks.forEach(function (tk) {
+    if (tk && tk.isDemo && !tk.seedKey && SEED_BY_TITLE[tk.title]) tk.seedKey = SEED_BY_TITLE[tk.title];
+  });
+  if (!Array.isArray(completionHistory)) completionHistory = [];
   if (plan && plan.date !== todayStr()) plan = null; /* stale plan from another day */
 }
 
@@ -201,7 +267,7 @@ function overdueTasks() { return openTasks().filter(isOverdue); }
 
 function focusStreak() {
   var set = {};
-  history.forEach(function (d) { set[d] = true; });
+  completionHistory.forEach(function (d) { set[d] = true; });
   tasks.forEach(function (t) { if (t.completedAt) set[dateStr(new Date(t.completedAt))] = true; });
   var cursor = todayStr();
   if (!set[cursor]) cursor = addDaysStr(cursor, -1); /* streak still alive if yesterday counted */
@@ -226,86 +292,90 @@ function buildSuggestions(energyNow) {
   var best = nextBestTask(energyNow);
 
   if (!tasks.length) {
-    out.push({ kind: 'Getting started', cls: '', title: 'Add your first task', body: 'Type a task above and press Enter. ECHO will categorise it, prioritise it and help you plan around it.' });
+    out.push({ kind: t('echo.sug.start.kind'), cls: '', title: t('echo.sug.start.title'), body: t('echo.sug.start.body') });
     return out;
   }
   if (!open.length) {
-    out.push({ kind: 'All clear', cls: 'good', title: 'Everything is done — nicely handled', body: 'Your list is clear. Take a proper break, or add tomorrow\'s first task while it is fresh in your mind.' });
+    out.push({ kind: t('echo.sug.allClear.kind'), cls: 'good', title: t('echo.sug.allClear.title'), body: t('echo.sug.allClear.body') });
     return out;
   }
 
   if (best) {
+    var bestBody = t('echo.sug.best.bodyBase') +
+      (isOverdue(best) ? t('echo.sug.best.bodyOverdue') : '') +
+      (best.priority === 'High' ? t('echo.sug.best.bodyHigh') : '') +
+      t('echo.sug.best.bodyMins', { mins: best.mins || 30, energy: energyLabel(best.energy || 'Medium') });
     out.push({
-      kind: 'Start here', cls: 'good',
-      title: 'Next best step: ' + best.title,
-      body: 'ECHO ranked this first' + (isOverdue(best) ? ' because it is overdue' : '') + (best.priority === 'High' ? ' and high priority' : '') + '. It needs about ' + (best.mins || 30) + ' minutes of ' + String(best.energy || 'Medium').toLowerCase() + ' energy.',
-      action: { type: 'complete', taskId: best.id, label: 'Mark done' }
+      kind: t('echo.sug.best.kind'), cls: 'good',
+      title: t('echo.sug.best.title', { title: displayTitle(best) }),
+      body: bestBody,
+      action: { type: 'complete', taskId: best.id, label: t('echo.sug.best.action') }
     });
   }
 
   if (overdue.length) {
-    var earliest = overdue.slice().sort(function (a, b) { return dueDateTime(a) - dueDateTime(b); })[0];
+    var earliest = overdue.slice().sort(function (x, y) { return dueDateTime(x) - dueDateTime(y); })[0];
     out.push({
-      kind: 'Needs attention', cls: 'warn',
-      title: overdue.length + ' overdue task' + (overdue.length > 1 ? 's' : ''),
-      body: 'Oldest: “' + earliest.title + '” (due ' + friendlyDate(earliest.due) + '). Clear it first, or defer it honestly to tomorrow so it stops weighing on today.',
-      action: { type: 'defer', taskId: earliest.id, label: 'Defer to tomorrow' }
+      kind: t('echo.sug.overdue.kind'), cls: 'warn',
+      title: overdue.length > 1 ? t('echo.sug.overdue.titleMany', { count: overdue.length }) : t('echo.sug.overdue.titleOne', { count: overdue.length }),
+      body: t('echo.sug.overdue.body', { title: displayTitle(earliest), date: friendlyDate(earliest.due) }),
+      action: { type: 'defer', taskId: earliest.id, label: t('echo.sug.overdue.action') }
     });
   }
 
   if (todayOpen.length > 6) {
-    var deferrable = todayOpen.slice().sort(function (a, b) { return taskScore(a, energyNow) - taskScore(b, energyNow); })[0];
+    var deferrable = todayOpen.slice().sort(function (x, y) { return taskScore(x, energyNow) - taskScore(y, energyNow); })[0];
     out.push({
-      kind: 'Well-being nudge', cls: 'warn',
-      title: 'Today looks overloaded (' + todayOpen.length + ' tasks)',
-      body: 'More than six tasks in a day usually means stress, not productivity. Consider deferring or splitting one. ECHO suggests moving “' + deferrable.title + '” to tomorrow.',
-      action: { type: 'defer', taskId: deferrable.id, label: 'Defer that task' }
+      kind: t('echo.sug.overload.kind'), cls: 'warn',
+      title: t('echo.sug.overload.title', { count: todayOpen.length }),
+      body: t('echo.sug.overload.body', { title: displayTitle(deferrable) }),
+      action: { type: 'defer', taskId: deferrable.id, label: t('echo.sug.overload.action') }
     });
   }
 
   if (highs.length >= 3) {
     out.push({
-      kind: 'Priority cluster', cls: 'warn',
-      title: highs.length + ' high-priority tasks are competing',
-      body: 'When everything is urgent, nothing is. Pick the one with the nearest deadline, finish it fully, then re-rank the rest. Your plan below already orders them for you.'
+      kind: t('echo.sug.cluster.kind'), cls: 'warn',
+      title: t('echo.sug.cluster.title', { count: highs.length }),
+      body: t('echo.sug.cluster.body')
     });
   }
 
   if (wins.length) {
-    var win = wins.slice().sort(function (a, b) { return (a.mins || 99) - (b.mins || 99); })[0];
+    var win = wins.slice().sort(function (x, y) { return (x.mins || 99) - (y.mins || 99); })[0];
     out.push({
-      kind: 'Quick win', cls: 'good',
-      title: 'A ' + (win.mins || 10) + '-minute win is waiting',
-      body: '“' + win.title + '” takes under 15 minutes. Knocking it out now builds momentum for the harder work.',
-      action: { type: 'complete', taskId: win.id, label: 'Done it' }
+      kind: t('echo.sug.win.kind'), cls: 'good',
+      title: t('echo.sug.win.title', { mins: win.mins || 10 }),
+      body: t('echo.sug.win.body', { title: displayTitle(win) }),
+      action: { type: 'complete', taskId: win.id, label: t('echo.sug.win.action') }
     });
   }
 
   if (energyNow === 'Low') {
-    var lowEnergy = open.filter(function (t) { return t.energy === 'Low'; })[0];
+    var lowEnergy = open.filter(function (x) { return x.energy === 'Low'; })[0];
     if (lowEnergy) {
       out.push({
-        kind: 'Energy match', cls: '',
-        title: 'Low-energy mode: try “' + lowEnergy.title + '”',
-        body: 'You said your energy is low right now, so ECHO matched you with a light-effort task. Save deep-focus work for when you have recharged.'
+        kind: t('echo.sug.energy.kind'), cls: '',
+        title: t('echo.sug.energy.titleLow', { title: displayTitle(lowEnergy) }),
+        body: t('echo.sug.energy.bodyLow')
       });
     } else {
       out.push({
-        kind: 'Energy match', cls: 'warn',
-        title: 'Your tasks need more energy than you have right now',
-        body: 'Everything open is medium or high effort. Take a 10-minute break first — a short walk genuinely restores focus better than pushing through.'
+        kind: t('echo.sug.energy.kind'), cls: 'warn',
+        title: t('echo.sug.energy.titleNone'),
+        body: t('echo.sug.energy.bodyNone')
       });
     }
   }
 
-  var hasHealthToday = todayOpen.some(function (t) { return t.category === 'Health'; }) ||
-    tasks.some(function (t) { return t.category === 'Health' && t.completedAt && dateStr(new Date(t.completedAt)) === todayStr(); });
+  var hasHealthToday = todayOpen.some(function (x) { return x.category === 'Health'; }) ||
+    tasks.some(function (x) { return x.category === 'Health' && x.completedAt && dateStr(new Date(x.completedAt)) === todayStr(); });
   if (!hasHealthToday && todayOpen.length >= 3) {
     out.push({
-      kind: 'Well-being', cls: '',
-      title: 'No health task on today\'s list',
-      body: 'A short walk or stretch protects your focus for the rest of the day. ECHO can add a 10-minute walk for you.',
-      action: { type: 'add-walk', label: 'Add a 10-min walk' }
+      kind: t('echo.sug.health.kind'), cls: '',
+      title: t('echo.sug.health.title'),
+      body: t('echo.sug.health.body'),
+      action: { type: 'add-walk', label: t('echo.sug.health.action') }
     });
   }
 
@@ -354,7 +424,7 @@ function generatePlan(startMinutes, energyNow) {
       var longBreak = blocksSinceLongBreak >= 4;
       var breakDur = longBreak ? 25 : 10;
       blocks.push({
-        id: uid(), type: 'break', taskId: null,
+        id: uid(), type: 'break', taskId: null, breakIdx: breakIdx, longBreak: longBreak,
         title: longBreak ? 'Longer reset break' : 'Break',
         start: cursor, end: cursor + breakDur, status: 'pending',
         meta: BREAK_IDEAS[breakIdx % BREAK_IDEAS.length]
@@ -401,17 +471,17 @@ function renderStats() {
   $('progressBarWrap').setAttribute('aria-valuenow', String(pct));
 
   var ringPct = pct;
-  var hint = 'Generate a plan to start your day with focus.';
+  var hint = t('echo.plan.hintDefault');
   if (plan && plan.blocks.length) {
     var taskBlocks = plan.blocks.filter(function (b) { return b.type === 'task'; });
     var doneBlocks = taskBlocks.filter(function (b) { return b.status === 'done'; }).length;
     ringPct = taskBlocks.length ? Math.round((doneBlocks / taskBlocks.length) * 100) : 0;
-    hint = doneBlocks + ' of ' + taskBlocks.length + ' planned tasks complete.';
+    hint = t('echo.plan.hintProgress', { done: doneBlocks, total: taskBlocks.length });
   }
   var circumference = 213.6;
   $('ringFg').style.strokeDashoffset = String(circumference - (circumference * ringPct) / 100);
   $('ringText').textContent = ringPct + '%';
-  $('ringWrap').setAttribute('aria-label', 'Daily progress ring: ' + ringPct + ' percent complete');
+  $('ringWrap').setAttribute('aria-label', t('echo.stat.ringAriaPct', { pct: ringPct }));
   $('planHint').textContent = hint;
 
   /* Overload alert */
@@ -420,9 +490,10 @@ function renderStats() {
   var highs = highPriorityOpen();
   if (todayOpen.length > 6 || highs.length >= 4) {
     alert.hidden = false;
-    alert.textContent = 'Well-being warning: you have ' + todayOpen.length + ' open tasks for today' +
-      (highs.length >= 4 ? ' and ' + highs.length + ' high-priority items' : '') +
-      '. That is a recipe for overload. ECHO recommends deferring or splitting at least one task — see the suggestions panel.';
+    alert.textContent = t('echo.overload', {
+      today: todayOpen.length,
+      highs: highs.length >= 4 ? t('echo.overloadHighs', { highs: highs.length }) : ''
+    });
   } else {
     alert.hidden = true;
     alert.textContent = '';
@@ -438,13 +509,13 @@ function taskMatchesFilter(task) {
 
 function renderTasks() {
   var list = $('taskList');
-  var visible = tasks.filter(taskMatchesFilter).slice().sort(function (a, b) {
-    if ((a.status === 'done') !== (b.status === 'done')) return a.status === 'done' ? 1 : -1;
-    return taskScore(b, null) - taskScore(a, null);
+  var visible = tasks.filter(taskMatchesFilter).slice().sort(function (x, y) {
+    if ((x.status === 'done') !== (y.status === 'done')) return x.status === 'done' ? 1 : -1;
+    return taskScore(y, null) - taskScore(x, null);
   });
 
-  $('taskCount').textContent = tasks.length + (tasks.length === 1 ? ' task' : ' tasks');
-  $('demoNote').hidden = !tasks.some(function (t) { return t.isDemo; });
+  $('taskCount').textContent = tasks.length === 1 ? t('echo.tasks.countOne', { count: tasks.length }) : t('echo.tasks.countMany', { count: tasks.length });
+  $('demoNote').hidden = !tasks.some(function (x) { return x.isDemo; });
   $('emptyState').hidden = visible.length > 0;
   list.innerHTML = '';
 
@@ -452,32 +523,34 @@ function renderTasks() {
     var li = document.createElement('li');
     li.className = 'task' + (task.status === 'done' ? ' is-done' : '');
     var overdue = isOverdue(task);
-    var dueText = task.due ? friendlyDate(task.due) + (task.time ? ' · ' + task.time : '') : 'No due date';
+    var title = displayTitle(task);
+    var notes = displayNotes(task);
+    var dueText = task.due ? friendlyDate(task.due) + (task.time ? ' · ' + task.time : '') : friendlyDate(task.due);
 
     var catOptions = ['Work', 'Study', 'Personal', 'Health'].map(function (c) {
-      return '<option value="' + c + '"' + (task.category === c ? ' selected' : '') + '>' + c + '</option>';
+      return '<option value="' + c + '"' + (task.category === c ? ' selected' : '') + '>' + escapeHtml(catLabel(c)) + '</option>';
     }).join('');
 
     li.innerHTML =
-      '<div class="task-top"><p class="task-title">' + escapeHtml(task.title) + '</p>' +
-      (task.isDemo ? '<span class="tag tag-demo">Demo</span>' : '') + '</div>' +
-      (task.notes ? '<p class="task-notes">' + escapeHtml(task.notes) + '</p>' : '') +
+      '<div class="task-top"><p class="task-title">' + escapeHtml(title) + '</p>' +
+      (task.isDemo ? '<span class="tag tag-demo">' + escapeHtml(t('echo.tag.demo')) + '</span>' : '') + '</div>' +
+      (notes ? '<p class="task-notes">' + escapeHtml(notes) + '</p>' : '') +
       '<div class="task-meta">' +
-        '<span class="tag tag-' + escapeHtml(task.category) + '">' + escapeHtml(task.category) + '</span>' +
-        '<span class="tag tag-' + escapeHtml(task.priority) + '">' + escapeHtml(task.priority) + ' priority</span>' +
-        '<span class="tag tag-neutral">' + escapeHtml(task.energy) + ' energy</span>' +
-        '<span class="tag tag-neutral">~' + (task.mins || 30) + ' min</span>' +
-        (overdue ? '<span class="tag tag-overdue">Overdue</span>' : '') +
+        '<span class="tag tag-' + escapeHtml(task.category) + '">' + escapeHtml(catLabel(task.category)) + '</span>' +
+        '<span class="tag tag-' + escapeHtml(task.priority) + '">' + escapeHtml(t('echo.tag.priority', { p: priLabel(task.priority) })) + '</span>' +
+        '<span class="tag tag-neutral">' + escapeHtml(t('echo.tag.energy', { e: energyLabel(task.energy) })) + '</span>' +
+        '<span class="tag tag-neutral">' + escapeHtml(t('echo.tag.mins', { mins: task.mins || 30 })) + '</span>' +
+        (overdue ? '<span class="tag tag-overdue">' + escapeHtml(t('echo.tag.overdue')) + '</span>' : '') +
         '<span class="task-due">' + escapeHtml(dueText) + '</span>' +
       '</div>' +
       '<div class="task-actions">' +
         (task.status !== 'done'
-          ? '<button type="button" class="btn-icon btn-success" data-action="complete" data-id="' + task.id + '" aria-label="Mark ' + escapeHtml(task.title) + ' as done">✓ Done</button>'
-          : '<button type="button" class="btn-icon" data-action="reopen" data-id="' + task.id + '" aria-label="Reopen ' + escapeHtml(task.title) + '">Reopen</button>') +
-        (task.status !== 'done' ? '<button type="button" class="btn-icon" data-action="defer" data-id="' + task.id + '" aria-label="Defer ' + escapeHtml(task.title) + ' to tomorrow">Defer → tomorrow</button>' : '') +
-        '<label class="sr-only" for="cat-' + task.id + '">Change category for ' + escapeHtml(task.title) + '</label>' +
-        '<select class="cat-select" id="cat-' + task.id + '" data-action="category" data-id="' + task.id + '" aria-label="Category for ' + escapeHtml(task.title) + '">' + catOptions + '</select>' +
-        '<button type="button" class="btn-icon btn-danger" data-action="delete" data-id="' + task.id + '" aria-label="Delete ' + escapeHtml(task.title) + '">Delete</button>' +
+          ? '<button type="button" class="btn-icon btn-success" data-action="complete" data-id="' + task.id + '" aria-label="' + escapeHtml(t('echo.aria.markDone', { title: title })) + '">' + escapeHtml(t('echo.btn.done')) + '</button>'
+          : '<button type="button" class="btn-icon" data-action="reopen" data-id="' + task.id + '" aria-label="' + escapeHtml(t('echo.aria.reopen', { title: title })) + '">' + escapeHtml(t('echo.btn.reopen')) + '</button>') +
+        (task.status !== 'done' ? '<button type="button" class="btn-icon" data-action="defer" data-id="' + task.id + '" aria-label="' + escapeHtml(t('echo.aria.defer', { title: title })) + '">' + escapeHtml(t('echo.btn.defer')) + '</button>' : '') +
+        '<label class="sr-only" for="cat-' + task.id + '">' + escapeHtml(t('echo.aria.changeCat', { title: title })) + '</label>' +
+        '<select class="cat-select" id="cat-' + task.id + '" data-action="category" data-id="' + task.id + '" aria-label="' + escapeHtml(t('echo.aria.catFor', { title: title })) + '">' + catOptions + '</select>' +
+        '<button type="button" class="btn-icon btn-danger" data-action="delete" data-id="' + task.id + '" aria-label="' + escapeHtml(t('echo.aria.delete', { title: title })) + '">' + escapeHtml(t('echo.btn.delete')) + '</button>' +
       '</div>';
     list.appendChild(li);
   });
@@ -505,15 +578,15 @@ function renderSuggestions() {
 function renderPlan() {
   var area = $('planArea');
   if (!plan || !plan.blocks || !plan.blocks.length) {
-    area.innerHTML = '<p class="empty">No plan yet. Add a few tasks, then hit “Generate plan”.</p>';
+    area.innerHTML = '<p class="empty">' + escapeHtml(t('echo.plan.empty')) + '</p>';
     return;
   }
   /* Sync block status with task status */
   plan.blocks.forEach(function (b) {
     if (b.type === 'task') {
-      var t = tasks.filter(function (x) { return x.id === b.taskId; })[0];
-      if (t && t.status === 'done') b.status = 'done';
-      if (t && t.status !== 'done' && b.status === 'done') b.status = 'pending';
+      var tk = tasks.filter(function (x) { return x.id === b.taskId; })[0];
+      if (tk && tk.status === 'done') b.status = 'done';
+      if (tk && tk.status !== 'done' && b.status === 'done') b.status = 'pending';
     }
   });
 
@@ -523,28 +596,37 @@ function renderPlan() {
   var finish = plan.blocks[plan.blocks.length - 1].end;
 
   var html = '<div class="plan-summary">' +
-    '<span class="tag tag-Work">' + taskBlocks.length + ' tasks</span>' +
-    '<span class="tag tag-Health">' + breakBlocks.length + ' breaks built in</span>' +
-    '<span class="tag tag-neutral">~' + Math.floor(totalWork / 60) + 'h ' + (totalWork % 60) + 'm of work</span>' +
-    '<span class="tag tag-neutral">Done by ' + minutesToTime(finish) + '</span>' +
-    (totalWork > 480 ? '<span class="tag tag-High">Long day — consider deferring one task</span>' : '') +
+    '<span class="tag tag-Work">' + escapeHtml(t('echo.plan.tasks', { count: taskBlocks.length })) + '</span>' +
+    '<span class="tag tag-Health">' + escapeHtml(t('echo.plan.breaks', { count: breakBlocks.length })) + '</span>' +
+    '<span class="tag tag-neutral">' + escapeHtml(t('echo.plan.work', { h: Math.floor(totalWork / 60), m: totalWork % 60 })) + '</span>' +
+    '<span class="tag tag-neutral">' + escapeHtml(t('echo.plan.doneBy', { time: minutesToTime(finish) })) + '</span>' +
+    (totalWork > 480 ? '<span class="tag tag-High">' + escapeHtml(t('echo.plan.longDay')) + '</span>' : '') +
     '</div><ol class="timeline">';
 
   plan.blocks.forEach(function (b) {
     var cls = 'block' + (b.type === 'break' ? ' block-break' : '') + (b.status === 'done' ? ' is-done' : '') + (b.status === 'skipped' ? ' is-skipped' : '');
+    var bTitle, bMeta;
+    if (b.type === 'break') {
+      bTitle = (b.longBreak !== undefined) ? t(b.longBreak ? 'echo.plan.longBreak' : 'echo.plan.break') : b.title;
+      bMeta = (b.breakIdx !== undefined) ? breakIdea(b.breakIdx) : (b.meta || '');
+    } else {
+      var tk2 = tasks.filter(function (x) { return x.id === b.taskId; })[0];
+      bTitle = tk2 ? displayTitle(tk2) : b.title;
+      bMeta = tk2 ? t('echo.plan.meta', { priority: priLabel(tk2.priority), energy: energyLabel(tk2.energy), category: catLabel(tk2.category) }) : (b.meta || '');
+    }
     html += '<li class="' + cls + '">' +
       '<span class="block-time">' + minutesToTime(b.start) + '</span>' +
       '<span class="block-dot" aria-hidden="true"></span>' +
-      '<div class="block-body"><p class="block-title">' + escapeHtml(b.title) + (b.status === 'skipped' ? ' (skipped)' : '') + '</p>' +
-      '<p class="block-meta">' + minutesToTime(b.start) + ' – ' + minutesToTime(b.end) + ' · ' + escapeHtml(b.meta || '') + '</p>';
+      '<div class="block-body"><p class="block-title">' + escapeHtml(bTitle) + (b.status === 'skipped' ? escapeHtml(t('echo.plan.skipped')) : '') + '</p>' +
+      '<p class="block-meta">' + minutesToTime(b.start) + ' – ' + minutesToTime(b.end) + ' · ' + escapeHtml(bMeta) + '</p>';
     if (b.type === 'task' && b.status === 'pending') {
       html += '<div class="block-actions">' +
-        '<button type="button" class="btn-icon btn-success" data-plan-action="complete" data-block="' + b.id + '" aria-label="Complete ' + escapeHtml(b.title) + '">✓ Complete</button>' +
-        '<button type="button" class="btn-icon" data-plan-action="skip" data-block="' + b.id + '" aria-label="Skip ' + escapeHtml(b.title) + ' for now">Skip</button>' +
+        '<button type="button" class="btn-icon btn-success" data-plan-action="complete" data-block="' + b.id + '" aria-label="' + escapeHtml(t('echo.plan.ariaComplete', { title: bTitle })) + '">' + escapeHtml(t('echo.plan.complete')) + '</button>' +
+        '<button type="button" class="btn-icon" data-plan-action="skip" data-block="' + b.id + '" aria-label="' + escapeHtml(t('echo.plan.ariaSkip', { title: bTitle })) + '">' + escapeHtml(t('echo.plan.skip')) + '</button>' +
         '</div>';
     }
     if (b.type === 'break' && b.status === 'pending') {
-      html += '<div class="block-actions"><button type="button" class="btn-icon btn-success" data-plan-action="break-done" data-block="' + b.id + '">Break taken</button></div>';
+      html += '<div class="block-actions"><button type="button" class="btn-icon btn-success" data-plan-action="break-done" data-block="' + b.id + '">' + escapeHtml(t('echo.plan.breakTaken')) + '</button></div>';
     }
     html += '</div></li>';
   });
@@ -561,29 +643,29 @@ function renderWellbeing() {
   var items = [];
 
   if (todayOpen.length > 6) {
-    items.push({ icon: '⚠', html: '<strong>Overload risk.</strong> ' + todayOpen.length + ' tasks for today is a lot. Deferring one task is a strategy, not a failure.' });
+    items.push({ icon: '⚠', html: t('echo.wb.overload', { count: todayOpen.length }) });
   } else if (todayOpen.length >= 1) {
-    items.push({ icon: '✓', html: '<strong>Manageable load.</strong> ' + todayOpen.length + ' open task' + (todayOpen.length > 1 ? 's' : '') + ' for today — a realistic number to finish well.' });
+    items.push({ icon: '✓', html: t('echo.wb.manageable', { count: todayOpen.length, s: todayOpen.length > 1 ? 's' : '' }) });
   } else {
-    items.push({ icon: '☀', html: '<strong>Clear runway.</strong> Nothing pressing for today. A good moment to plan tomorrow or simply rest.' });
+    items.push({ icon: '☀', html: t('echo.wb.clear') });
   }
 
   if (highs.length >= 3) {
-    items.push({ icon: '◐', html: '<strong>Priority pressure.</strong> ' + highs.length + ' high-priority tasks can feel overwhelming. Work them one at a time, in plan order.' });
+    items.push({ icon: '◐', html: t('echo.wb.pressure', { count: highs.length }) });
   }
 
   items.push({
     icon: '↺',
     html: breaksInPlan
-      ? '<strong>Breaks scheduled.</strong> Your plan includes ' + breaksInPlan + ' break' + (breaksInPlan > 1 ? 's' : '') + '. Taking them protects your afternoon focus.'
-      : '<strong>Breaks matter.</strong> Generate a plan and ECHO will weave short breaks between work blocks automatically.'
+      ? t('echo.wb.breaksYes', { count: breaksInPlan, s: breaksInPlan > 1 ? 's' : '' })
+      : t('echo.wb.breaksNo')
   });
 
   items.push({
     icon: '★',
     html: streak > 0
-      ? '<strong>' + streak + '-day focus streak.</strong> Consistency beats intensity — one completed task a day keeps it alive.'
-      : '<strong>Start a streak today.</strong> Completing even one small task today begins your focus streak.'
+      ? t('echo.wb.streakYes', { count: streak })
+      : t('echo.wb.streakNo')
   });
 
   wrap.innerHTML = items.map(function (i) {
@@ -603,58 +685,58 @@ function renderAll() {
 function findTask(id) { return tasks.filter(function (t) { return t.id === id; })[0] || null; }
 
 function completeTask(id) {
-  var t = findTask(id);
-  if (!t) return;
-  t.status = 'done';
-  t.completedAt = Date.now();
+  var task = findTask(id);
+  if (!task) return;
+  task.status = 'done';
+  task.completedAt = Date.now();
   var today = todayStr();
-  if (history.indexOf(today) === -1) history.push(today);
+  if (completionHistory.indexOf(today) === -1) completionHistory.push(today);
   saveAll();
   renderAll();
-  showToast('Done: “' + t.title + '”. Nice work.');
+  showToast(t('echo.toast.done', { title: displayTitle(task) }));
 }
 
 function reopenTask(id) {
-  var t = findTask(id);
-  if (!t) return;
-  t.status = 'open';
-  t.completedAt = null;
+  var task = findTask(id);
+  if (!task) return;
+  task.status = 'open';
+  task.completedAt = null;
   saveAll();
   renderAll();
-  showToast('Reopened: “' + t.title + '”.');
+  showToast(t('echo.toast.reopened', { title: displayTitle(task) }));
 }
 
 function deferTask(id) {
-  var t = findTask(id);
-  if (!t) return;
-  t.due = addDaysStr(todayStr(), 1);
+  var task = findTask(id);
+  if (!task) return;
+  task.due = addDaysStr(todayStr(), 1);
   saveAll();
   renderAll();
-  showToast('Deferred to tomorrow: “' + t.title + '”.');
+  showToast(t('echo.toast.deferred', { title: displayTitle(task) }));
 }
 
 function deleteTask(id) {
-  var t = findTask(id);
-  if (!t) return;
+  var task = findTask(id);
+  if (!task) return;
   var ok = true;
-  try { ok = window.confirm('Delete “' + t.title + '”? This cannot be undone.'); } catch (e) { ok = true; }
+  try { ok = window.confirm(t('echo.confirm.delete', { title: displayTitle(task) })); } catch (e) { ok = true; }
   if (!ok) return;
   tasks = tasks.filter(function (x) { return x.id !== id; });
   if (plan) plan.blocks = plan.blocks.filter(function (b) { return b.taskId !== id; });
   saveAll();
   renderAll();
-  showToast('Task deleted.');
+  showToast(t('echo.toast.deleted'));
 }
 
 function addWalkTask() {
   tasks.unshift({
-    id: uid(), title: 'Take a 10-minute walk', notes: 'Added by ECHO as a well-being nudge.',
+    id: uid(), seedKey: 'walk', title: 'Take a 10-minute walk', notes: 'Added by ECHO as a well-being nudge.',
     due: todayStr(), time: '', mins: 10, priority: 'Low', energy: 'Low',
     category: 'Health', status: 'open', createdAt: Date.now(), completedAt: null, isDemo: false
   });
   saveAll();
   renderAll();
-  showToast('Added a 10-minute walk to today.');
+  showToast(t('echo.toast.walk'));
 }
 
 /* ---------- Events ---------- */
@@ -664,11 +746,13 @@ function updateDetectedCategory() {
   var el = $('detectedCat');
   if (!title.trim()) { el.textContent = ''; return; }
   if ($('taskCategory').value !== 'Auto') {
-    el.textContent = 'Category set manually to ' + $('taskCategory').value + '.';
+    el.textContent = t('echo.detect.manual', { category: catLabel($('taskCategory').value) });
     return;
   }
   var d = categorise(title + ' ' + notes);
-  el.textContent = 'ECHO detects: ' + d.category + (d.keyword ? ' (matched “' + d.keyword + '”)' : ' (default — no keyword matched)');
+  el.textContent = d.keyword
+    ? t('echo.detect.auto', { category: catLabel(d.category), keyword: d.keyword })
+    : t('echo.detect.default', { category: catLabel(d.category) });
 }
 
 function handleTaskSubmit(ev) {
@@ -702,7 +786,7 @@ function handleTaskSubmit(ev) {
   });
   saveAll();
   try { renderAll(); } catch (e) { try { renderTasks(); } catch (e2) { /* task is saved regardless */ } }
-  showToast('Added to ' + category + ': “' + title + '”.');
+  showToast(t('echo.toast.added', { category: catLabel(category), title: title }));
 
   $('taskTitle').value = '';
   $('taskNotes').value = '';
@@ -755,12 +839,12 @@ function init() {
   $('taskList').addEventListener('change', function (ev) {
     var sel = ev.target;
     if (sel.getAttribute && sel.getAttribute('data-action') === 'category') {
-      var t = findTask(sel.getAttribute('data-id'));
-      if (t) {
-        t.category = sel.value;
+      var task = findTask(sel.getAttribute('data-id'));
+      if (task) {
+        task.category = sel.value;
         saveAll();
         renderAll();
-        showToast('Category updated to ' + sel.value + '.');
+        showToast(t('echo.toast.catUpdated', { category: catLabel(sel.value) }));
       }
     }
   });
@@ -779,12 +863,12 @@ function init() {
   /* Plan */
   $('planBtn').addEventListener('click', function () {
     if (!openTasks().length) {
-      showToast('Add at least one open task first, then ECHO can build your plan.');
+      showToast(t('echo.toast.planNeedTask'));
       return;
     }
     generatePlan(timeInputToMinutes($('planStart').value), $('energyNow').value);
     renderAll();
-    showToast('Your day plan is ready — breaks included.');
+    showToast(t('echo.toast.planReady'));
     $('planArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('energyNow').addEventListener('change', function () { renderSuggestions(); });
@@ -802,12 +886,12 @@ function init() {
       block.status = 'skipped';
       saveAll();
       renderAll();
-      showToast('Skipped for now — the task stays on your list.');
+      showToast(t('echo.toast.skipped'));
     } else if (action === 'break-done') {
       block.status = 'done';
       saveAll();
       renderAll();
-      showToast('Break taken. Back to it, refreshed.');
+      showToast(t('echo.toast.breakTaken'));
     }
   });
 
@@ -822,7 +906,29 @@ function init() {
     }
     saveAll();
     renderAll();
-    showToast(before === tasks.length ? 'No demo tasks to clear.' : 'Demo tasks cleared. The list is yours now.');
+    showToast(before === tasks.length ? t('echo.toast.noDemo') : t('echo.toast.demoCleared'));
+  });
+
+  /* Re-render dynamic UI in the new language; app state is preserved. */
+  document.addEventListener('atlas:langchange', function () {
+    var ae = document.activeElement;
+    var focusKey = null;
+    if (ae && ae.getAttribute) {
+      if (ae.id) focusKey = { id: ae.id };
+      else if (ae.getAttribute('data-action')) focusKey = { action: ae.getAttribute('data-action'), taskId: ae.getAttribute('data-id') };
+      else if (ae.getAttribute('data-plan-action')) focusKey = { planAction: ae.getAttribute('data-plan-action'), block: ae.getAttribute('data-block') };
+      else if (ae.getAttribute('data-filter')) focusKey = { filter: ae.getAttribute('data-filter') };
+    }
+    try { renderAll(); } catch (e) { try { renderTasks(); } catch (e2) { /* state preserved regardless */ } }
+    try { updateDetectedCategory(); } catch (e) {}
+    if (focusKey) {
+      var target = null;
+      if (focusKey.id) target = document.getElementById(focusKey.id);
+      else if (focusKey.action) target = document.querySelector('[data-action="' + focusKey.action + '"][data-id="' + focusKey.taskId + '"]');
+      else if (focusKey.planAction) target = document.querySelector('[data-plan-action="' + focusKey.planAction + '"][data-block="' + focusKey.block + '"]');
+      else if (focusKey.filter) target = document.querySelector('[data-filter="' + focusKey.filter + '"]');
+      if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
+    }
   });
 
   try { renderAll(); } catch (e) { try { renderTasks(); } catch (e2) { /* form binding above is unaffected */ } }

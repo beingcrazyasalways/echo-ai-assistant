@@ -1,28 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https:; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ECHO AI — Intelligent Work Assistant. A front-end demo that captures tasks, auto-categorises them, suggests next steps and builds a time-blocked plan for your day." />
-  <title>The Dawn Desk · ECHO AI — Workshop No. 1 | The Builder's Atlas</title>
+  <meta name="description" data-i18n-meta="meta.description" content="ECHO AI — Intelligent Work Assistant. A front-end demo that captures tasks, auto-categorises them, suggests next steps and builds a time-blocked plan for your day." />
+  <link rel="canonical" href="https://beingcrazyasalways.github.io/echo-ai-assistant/" />
+  <link rel="alternate" hreflang="en" href="https://beingcrazyasalways.github.io/echo-ai-assistant/" />
+  <link rel="alternate" hreflang="ja" href="https://beingcrazyasalways.github.io/echo-ai-assistant/?lang=ja" />
+  <link rel="alternate" hreflang="x-default" href="https://beingcrazyasalways.github.io/echo-ai-assistant/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://beingcrazyasalways.github.io/echo-ai-assistant/" />
+  <meta property="og:title" data-i18n-meta="meta.ogTitle" content="The Dawn Desk · ECHO AI — Workshop No. 1" />
+  <meta property="og:description" data-i18n-meta="meta.ogDescription" content="A calm morning planner: capture tasks, let ECHO categorise them, and build a time-blocked plan. Front-end demo, runs in your browser." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" data-i18n-meta="meta.twTitle" content="The Dawn Desk · ECHO AI — Workshop No. 1" />
+  <meta name="twitter:description" data-i18n-meta="meta.twDescription" content="A calm morning planner: capture tasks, let ECHO categorise them, and build a time-blocked plan. Front-end demo, runs in your browser." />
+  <script type="application/ld+json" id="ld-app">{"@context":"https://schema.org","@type":"WebApplication","name":"The Dawn Desk · ECHO AI — Intelligent Work Assistant","applicationCategory":"ProductivityApplication","operatingSystem":"Web","inLanguage":"en","author":{"@type":"Person","name":"Suryansh Thakur"},"isPartOf":{"@type":"WebSite","name":"The Builder's Atlas"}}</script>
+  <title data-i18n-meta="meta.title">The Dawn Desk · ECHO AI — Workshop No. 1 | The Builder's Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="theme-init.js?v=2"></script>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <script src="theme-init.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body class="workshop workshop-1">
-  <a class="skip-link" href="#main">Skip to main content</a>
+  <a class="skip-link" href="#main" data-i18n="echo.skip">Skip to main content</a>
 
   <div class="atlas-strip">
-    <a class="atlas-brand" rel="noopener noreferrer" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" aria-label="Back to The Builder's Atlas portfolio">
+    <a class="atlas-brand" rel="noopener noreferrer" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" data-i18n-attr="aria-label:common.backAtlasAria" aria-label="Back to The Builder's Atlas portfolio">
       <span class="compass" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="16.5"></circle><path d="M20 1.5v5M20 33.5v5M1.5 20h5M33.5 20h5"></path><text x="20" y="24.5" text-anchor="middle">ST</text></svg></span>
-      <span class="atlas-strip-text">Workshop No. 1 — a Suryansh Thakur build · Part of The Builder's Atlas</span>
+      <span class="atlas-strip-text" data-i18n="common.stripText">Workshop No. 1 — a Suryansh Thakur build · Part of The Builder's Atlas</span>
     </a>
     <span class="atlas-strip-actions">
-      <a class="atlas-back" rel="noopener noreferrer" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects">← Back to the Atlas</a>
-      <button type="button" class="theme-toggle" id="atlasThemeToggle" aria-pressed="false">◐ Theme</button>
+      <a class="atlas-back" rel="noopener noreferrer" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" data-i18n="common.backAtlas">← Back to the Atlas</a>
+      <span class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:common.language"><button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button><button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button></span>
+      <button type="button" class="theme-toggle" id="atlasThemeToggle" aria-pressed="false" data-i18n="common.theme">◐ Theme</button>
     </span>
   </div>
 
@@ -30,48 +43,48 @@
     <div class="brand">
       <div class="logo" aria-hidden="true"><span class="logo-ring"></span><span class="logo-dot"></span></div>
       <div>
-        <p class="brand-name">ECHO <span>AI</span></p><p class="brand-workshop">The Dawn Desk · Workshop No. 1</p>
-        <p class="brand-sub">Intelligent Work Assistant</p>
+        <p class="brand-name">ECHO <span>AI</span></p><p class="brand-workshop" data-i18n="echo.brandWorkshop">The Dawn Desk · Workshop No. 1</p>
+        <p class="brand-sub" data-i18n="echo.brandSub">Intelligent Work Assistant</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <span class="demo-pill" id="demoPill">Front-end demo · no backend</span>
-      <button type="button" class="btn btn-ghost btn-small" id="clearDemoBtn">Clear demo tasks</button>
+      <span class="demo-pill" id="demoPill" data-i18n="echo.demoPill">Front-end demo · no backend</span>
+      <button type="button" class="btn btn-ghost btn-small" id="clearDemoBtn" data-i18n="echo.clearDemo">Clear demo tasks</button>
     </div>
   </header>
 
 
-  <section class="workshop-masthead" aria-label="Workshop introduction">
+  <section class="workshop-masthead" aria-label="Workshop introduction" data-i18n-attr="aria-label:echo.mastheadAria">
     <svg class="sun-arc" viewBox="0 0 320 70" aria-hidden="true" focusable="false"><path class="arc-line" d="M10 62 A 150 150 0 0 1 310 62"></path><path class="arc-horizon" d="M0 62 H320"></path><circle class="arc-sun" cx="160" cy="14" r="5"></circle><path class="arc-tick" d="M60 62 v-6 M110 62 v-6 M160 62 v-6 M210 62 v-6 M260 62 v-6"></path></svg>
-    <p class="masthead-eyebrow">Workshop No. 1 · The Builder's Atlas</p>
-    <h1 class="stamp-title">The Dawn Desk</h1>
-    <p class="masthead-sub">ECHO AI — Intelligent Work Assistant. A calm morning planner: capture tasks, let ECHO categorise them, and build a time-blocked plan for your day.</p>
-    <p class="masthead-honest">Front-end demo — sample data, runs locally in your browser (localStorage). No live AI, no APIs, no backend.</p>
-    <ol class="day-ribbon" aria-hidden="true"><li><span>06:00</span>Dawn</li><li><span>09:00</span>Focus</li><li><span>13:00</span>Reset</li><li><span>16:00</span>Finish</li><li><span>19:00</span>Rest</li></ol>
+    <p class="masthead-eyebrow" data-i18n="echo.eyebrow">Workshop No. 1 · The Builder's Atlas</p>
+    <h1 class="stamp-title" data-i18n="echo.stampTitle">The Dawn Desk</h1>
+    <p class="masthead-sub" data-i18n="echo.mastheadSub">ECHO AI — Intelligent Work Assistant. A calm morning planner: capture tasks, let ECHO categorise them, and build a time-blocked plan for your day.</p>
+    <p class="masthead-honest" data-i18n="echo.mastheadHonest">Front-end demo — sample data, runs locally in your browser (localStorage). No live AI, no APIs, no backend.</p>
+    <ol class="day-ribbon" aria-hidden="true"><li><span>06:00</span><span data-i18n="echo.ribbon.dawn">Dawn</span></li><li><span>09:00</span><span data-i18n="echo.ribbon.focus">Focus</span></li><li><span>13:00</span><span data-i18n="echo.ribbon.reset">Reset</span></li><li><span>16:00</span><span data-i18n="echo.ribbon.finish">Finish</span></li><li><span>19:00</span><span data-i18n="echo.ribbon.rest">Rest</span></li></ol>
   </section>
   <div class="route-divider" aria-hidden="true"></div>
 
   <!-- Stats header -->
-  <section class="stats" aria-label="Your progress today">
+  <section class="stats" aria-label="Your progress today" data-i18n-attr="aria-label:echo.statsAria">
     <div class="stat-card">
-      <p class="stat-label">Done today</p>
+      <p class="stat-label" data-i18n="echo.stat.doneToday">Done today</p>
       <p class="stat-value"><span id="statDone">0</span><span class="stat-of" id="statDoneOf"> / 0</span></p>
-      <p class="stat-hint">Tasks completed today</p>
+      <p class="stat-hint" data-i18n="echo.stat.doneHint">Tasks completed today</p>
     </div>
     <div class="stat-card">
-      <p class="stat-label">Completion</p>
+      <p class="stat-label" data-i18n="echo.stat.completion">Completion</p>
       <p class="stat-value"><span id="statPct">0%</span></p>
-      <div class="progress-track" role="progressbar" aria-label="Overall completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
+      <div class="progress-track" role="progressbar" aria-label="Overall completion" data-i18n-attr="aria-label:echo.stat.progressAria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
         <div class="progress-fill" id="progressFill"></div>
       </div>
     </div>
     <div class="stat-card">
-      <p class="stat-label">Focus streak</p>
-      <p class="stat-value"><span id="statStreak">0</span><span class="stat-of"> day(s)</span></p>
-      <p class="stat-hint">Days in a row with ≥1 completion</p>
+      <p class="stat-label" data-i18n="echo.stat.streak">Focus streak</p>
+      <p class="stat-value"><span id="statStreak">0</span><span class="stat-of" data-i18n="echo.stat.days"> day(s)</span></p>
+      <p class="stat-hint" data-i18n="echo.stat.streakHint">Days in a row with ≥1 completion</p>
     </div>
     <div class="stat-card stat-card-ring">
-      <div class="ring-wrap" role="img" aria-label="Daily progress ring" id="ringWrap">
+      <div class="ring-wrap" role="img" aria-label="Daily progress ring" data-i18n-attr="aria-label:echo.stat.ringAria" id="ringWrap">
         <svg class="ring" viewBox="0 0 80 80" aria-hidden="true">
           <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" class="gs-a"/><stop offset="100%" class="gs-b"/></linearGradient></defs>
           <circle class="ring-bg" cx="40" cy="40" r="34"></circle>
@@ -80,7 +93,7 @@
         <span class="ring-text" id="ringText">0%</span>
       </div>
       <div>
-        <p class="stat-label">Today's plan</p>
+        <p class="stat-label" data-i18n="echo.stat.plan">Today's plan</p>
         <p class="stat-hint" id="planHint">Generate a plan to start your day with focus.</p>
       </div>
     </div>
@@ -92,93 +105,93 @@
     <!-- Left: capture + tasks -->
     <div class="col col-left">
       <section class="card" aria-labelledby="addHeading">
-        <h2 id="addHeading">Add a task</h2>
-        <p class="card-sub">ECHO will auto-categorise it — you can override the category any time.</p>
+        <h2 id="addHeading" data-i18n="echo.add.heading">Add a task</h2>
+        <p class="card-sub" data-i18n="echo.add.sub">ECHO will auto-categorise it — you can override the category any time.</p>
 
         <form id="taskForm" novalidate>
           <div class="field">
-            <label for="taskTitle">Task title <span aria-hidden="true">*</span></label>
-            <input id="taskTitle" name="title" type="text" placeholder="e.g. Prepare client report for review" autocomplete="off" required aria-describedby="titleHint" />
-            <p class="hint" id="titleHint">Press Enter to add quickly. Try words like “meeting”, “study”, “gym” to see auto-categorisation.</p>
+            <label for="taskTitle"><span data-i18n="echo.add.titleLabel">Task title</span> <span aria-hidden="true">*</span></label>
+            <input id="taskTitle" name="title" type="text" placeholder="e.g. Prepare client report for review" data-i18n-attr="placeholder:echo.add.titlePh" autocomplete="off" required aria-describedby="titleHint" />
+            <p class="hint" id="titleHint" data-i18n="echo.add.titleHint">Press Enter to add quickly. Try words like “meeting”, “study”, “gym” to see auto-categorisation.</p>
             <p class="detected" id="detectedCat" aria-live="polite"></p>
           </div>
 
           <div class="field">
-            <label for="taskNotes">Notes <span class="optional">(optional)</span></label>
-            <textarea id="taskNotes" name="notes" rows="2" placeholder="Anything helpful — links, context, next step…"></textarea>
+            <label for="taskNotes"><span data-i18n="echo.add.notesLabel">Notes</span> <span class="optional" data-i18n="echo.add.optional">(optional)</span></label>
+            <textarea id="taskNotes" name="notes" rows="2" placeholder="Anything helpful — links, context, next step…" data-i18n-attr="placeholder:echo.add.notesPh"></textarea>
           </div>
 
           <div class="field-grid">
             <div class="field">
-              <label for="taskDue">Due date</label>
+              <label for="taskDue" data-i18n="echo.add.due">Due date</label>
               <input id="taskDue" name="due" type="date" />
             </div>
             <div class="field">
-              <label for="taskTime">Due time</label>
+              <label for="taskTime" data-i18n="echo.add.time">Due time</label>
               <input id="taskTime" name="time" type="time" />
             </div>
             <div class="field">
-              <label for="taskMins">Est. minutes</label>
+              <label for="taskMins" data-i18n="echo.add.mins">Est. minutes</label>
               <input id="taskMins" name="mins" type="number" min="5" max="480" step="5" value="30" inputmode="numeric" />
             </div>
           </div>
 
           <div class="field-grid">
             <div class="field">
-              <label for="taskPriority">Priority</label>
+              <label for="taskPriority" data-i18n="echo.add.priority">Priority</label>
               <select id="taskPriority" name="priority">
-                <option value="High">High</option>
-                <option value="Medium" selected>Medium</option>
-                <option value="Low">Low</option>
+                <option value="High" data-i18n="echo.pri.High">High</option>
+                <option value="Medium" selected data-i18n="echo.pri.Medium">Medium</option>
+                <option value="Low" data-i18n="echo.pri.Low">Low</option>
               </select>
             </div>
             <div class="field">
-              <label for="taskEnergy">Energy needed</label>
+              <label for="taskEnergy" data-i18n="echo.add.energy">Energy needed</label>
               <select id="taskEnergy" name="energy">
-                <option value="Low">Low — light effort</option>
-                <option value="Medium" selected>Medium</option>
-                <option value="High">High — deep focus</option>
+                <option value="Low" data-i18n="echo.energyOpt.Low">Low — light effort</option>
+                <option value="Medium" selected data-i18n="echo.energyOpt.Medium">Medium</option>
+                <option value="High" data-i18n="echo.energyOpt.High">High — deep focus</option>
               </select>
             </div>
             <div class="field">
-              <label for="taskCategory">Category</label>
+              <label for="taskCategory" data-i18n="echo.add.category">Category</label>
               <select id="taskCategory" name="category">
-                <option value="Auto" selected>Auto (ECHO decides)</option>
-                <option value="Work">Work</option>
-                <option value="Study">Study</option>
-                <option value="Personal">Personal</option>
-                <option value="Health">Health</option>
+                <option value="Auto" selected data-i18n="echo.cat.Auto">Auto (ECHO decides)</option>
+                <option value="Work" data-i18n="echo.cat.Work">Work</option>
+                <option value="Study" data-i18n="echo.cat.Study">Study</option>
+                <option value="Personal" data-i18n="echo.cat.Personal">Personal</option>
+                <option value="Health" data-i18n="echo.cat.Health">Health</option>
               </select>
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block" id="addBtn">Add task</button>
-          <p class="form-error" id="formError" role="alert" hidden>Please enter a task title.</p>
+          <button type="submit" class="btn btn-primary btn-block" id="addBtn" data-i18n="echo.add.btn">Add task</button>
+          <p class="form-error" id="formError" role="alert" hidden data-i18n="echo.add.error">Please enter a task title.</p>
         </form>
       </section>
 
       <section class="card" aria-labelledby="tasksHeading">
         <div class="card-head">
-          <h2 id="tasksHeading">Your tasks</h2>
+          <h2 id="tasksHeading" data-i18n="echo.tasks.heading">Your tasks</h2>
           <span class="count-pill" id="taskCount">0 tasks</span>
         </div>
 
-        <div class="filters" role="group" aria-label="Filter tasks by category">
-          <button type="button" class="chip chip-filter is-active" data-filter="All" aria-pressed="true">All</button>
-          <button type="button" class="chip chip-filter" data-filter="Work" aria-pressed="false">Work</button>
-          <button type="button" class="chip chip-filter" data-filter="Study" aria-pressed="false">Study</button>
-          <button type="button" class="chip chip-filter" data-filter="Personal" aria-pressed="false">Personal</button>
-          <button type="button" class="chip chip-filter" data-filter="Health" aria-pressed="false">Health</button>
-          <button type="button" class="chip chip-filter" data-filter="Open" aria-pressed="false">Open</button>
-          <button type="button" class="chip chip-filter" data-filter="Done" aria-pressed="false">Done</button>
+        <div class="filters" role="group" aria-label="Filter tasks by category" data-i18n-attr="aria-label:echo.tasks.filterAria">
+          <button type="button" class="chip chip-filter is-active" data-filter="All" aria-pressed="true" data-i18n="echo.cat.All">All</button>
+          <button type="button" class="chip chip-filter" data-filter="Work" aria-pressed="false" data-i18n="echo.cat.Work">Work</button>
+          <button type="button" class="chip chip-filter" data-filter="Study" aria-pressed="false" data-i18n="echo.cat.Study">Study</button>
+          <button type="button" class="chip chip-filter" data-filter="Personal" aria-pressed="false" data-i18n="echo.cat.Personal">Personal</button>
+          <button type="button" class="chip chip-filter" data-filter="Health" aria-pressed="false" data-i18n="echo.cat.Health">Health</button>
+          <button type="button" class="chip chip-filter" data-filter="Open" aria-pressed="false" data-i18n="echo.cat.Open">Open</button>
+          <button type="button" class="chip chip-filter" data-filter="Done" aria-pressed="false" data-i18n="echo.cat.Done">Done</button>
         </div>
 
         <div class="demo-note" id="demoNote" hidden>
-          <p><strong>Demo data:</strong> sample tasks were loaded so you can explore instantly. Remove them any time with “Clear demo tasks” above — your own tasks are never touched.</p>
+          <p data-i18n-html="echo.tasks.demoNote"><strong>Demo data:</strong> sample tasks were loaded so you can explore instantly. Remove them any time with “Clear demo tasks” above — your own tasks are never touched.</p>
         </div>
 
         <ul class="task-list" id="taskList"></ul>
-        <p class="empty" id="emptyState" hidden>No tasks match this filter yet. Add one above — ECHO will take it from there.</p>
+        <p class="empty" id="emptyState" hidden data-i18n="echo.tasks.empty">No tasks match this filter yet. Add one above — ECHO will take it from there.</p>
       </section>
     </div>
 
@@ -186,28 +199,28 @@
     <div class="col col-right">
       <section class="card card-accent" aria-labelledby="suggestHeading">
         <div class="card-head">
-          <h2 id="suggestHeading">ECHO suggestions</h2>
+          <h2 id="suggestHeading" data-i18n="echo.sug.heading">ECHO suggestions</h2>
           <span class="live-dot" aria-hidden="true"></span>
         </div>
-        <p class="card-sub">Generated on your device from your task list — no data leaves this page.</p>
+        <p class="card-sub" data-i18n="echo.sug.sub">Generated on your device from your task list — no data leaves this page.</p>
         <div id="suggestions" aria-live="polite"></div>
       </section>
 
       <section class="card" aria-labelledby="planHeading">
         <div class="card-head">
-          <h2 id="planHeading">Plan my day</h2>
-          <button type="button" class="btn btn-primary btn-small" id="planBtn">Generate plan</button>
+          <h2 id="planHeading" data-i18n="echo.plan.heading">Plan my day</h2>
+          <button type="button" class="btn btn-primary btn-small" id="planBtn" data-i18n="echo.plan.btn">Generate plan</button>
         </div>
-        <p class="card-sub">High-priority work first, quick wins to build momentum, and real breaks in between.</p>
+        <p class="card-sub" data-i18n="echo.plan.sub">High-priority work first, quick wins to build momentum, and real breaks in between.</p>
 
         <div class="field field-inline">
-          <label for="planStart">Start at</label>
+          <label for="planStart" data-i18n="echo.plan.startAt">Start at</label>
           <input id="planStart" type="time" value="09:00" />
-          <label for="energyNow" class="energy-label">My energy now</label>
+          <label for="energyNow" class="energy-label" data-i18n="echo.plan.energyNow">My energy now</label>
           <select id="energyNow">
-            <option value="High">High</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Low">Low</option>
+            <option value="High" data-i18n="echo.energy.High">High</option>
+            <option value="Medium" selected data-i18n="echo.energy.Medium">Medium</option>
+            <option value="Low" data-i18n="echo.energy.Low">Low</option>
           </select>
         </div>
 
@@ -217,24 +230,25 @@
       </section>
 
       <section class="card card-wellbeing" aria-labelledby="wellbeingHeading">
-        <h2 id="wellbeingHeading">Well-being check</h2>
+        <h2 id="wellbeingHeading" data-i18n="echo.wb.heading">Well-being check</h2>
         <div id="wellbeing" aria-live="polite"></div>
       </section>
     </div>
   </main>
 
   <footer class="footer">
-    <p>ECHO AI — a front-end demo/rebuild of Suryansh Thakur's B.Tech capstone concept. Built with HTML, CSS &amp; vanilla JavaScript. Tasks are stored only in your browser (localStorage).</p>
+    <p data-i18n="echo.footer">ECHO AI — a front-end demo/rebuild of Suryansh Thakur's B.Tech capstone concept. Built with HTML, CSS &amp; vanilla JavaScript. Tasks are stored only in your browser (localStorage).</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <footer class="atlas-footer">
-    <p class="atlas-footer-main">Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas.</p>
-    <p class="atlas-links"><a rel="noopener noreferrer" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects">Portfolio — The Builder's Atlas</a> · <a rel="noopener noreferrer" href="https://github.com/beingcrazyasalways/echo-ai-assistant">GitHub repository</a></p>
-    <p class="palette-dots" aria-label="Palette: Ink Black #0B0C0E, Bone #EDE9E1, Dawn Apricot #E8B08A (dark) / #B96F3E (light)"><span class="dot-swatch sw-bg" title="Ink Black #0B0C0E / Paper #FAF8F3"></span><span class="dot-swatch sw-text" title="Bone #EDE9E1 / Ink #17181A"></span><span class="dot-swatch sw-accent" title="Dawn Apricot dark #E8B08A"></span><span class="dot-swatch sw-accent-text" title="Dawn Apricot light #B96F3E"></span><span class="palette-note">Dawn Apricot · Midnight / Daylight Atlas</span></p>
+    <p class="atlas-footer-main" data-i18n="common.footerMain">Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas.</p>
+    <p class="atlas-links"><a rel="noopener noreferrer" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" data-i18n="common.footerPortfolio">Portfolio — The Builder's Atlas</a> · <a rel="noopener noreferrer" href="https://github.com/beingcrazyasalways/echo-ai-assistant" data-i18n="common.footerGithub">GitHub repository</a></p>
+    <p class="palette-dots" aria-label="Palette: Ink Black #0B0C0E, Bone #EDE9E1, Dawn Apricot #E8B08A (dark) / #B96F3E (light)" data-i18n-attr="aria-label:common.paletteAria"><span class="dot-swatch sw-bg" title="Ink Black #0B0C0E / Paper #FAF8F3" data-i18n-attr="title:common.swatchBg"></span><span class="dot-swatch sw-text" title="Bone #EDE9E1 / Ink #17181A" data-i18n-attr="title:common.swatchText"></span><span class="dot-swatch sw-accent" title="Dawn Apricot dark #E8B08A" data-i18n-attr="title:common.swatchAccent"></span><span class="dot-swatch sw-accent-text" title="Dawn Apricot light #B96F3E" data-i18n-attr="title:common.swatchAccentText"></span><span class="palette-note" data-i18n="common.paletteNote">Dawn Apricot · Midnight / Daylight Atlas</span></p>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="i18n.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
