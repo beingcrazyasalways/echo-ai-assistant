@@ -1,5 +1,12 @@
 # The Dawn Desk — ECHO AI (Workshop No. 1)
 
+[![Live demo](https://img.shields.io/badge/Live%20demo-Open%20now-E9A13B?style=flat-square)](https://beingcrazyasalways.github.io/echo-ai-assistant/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE) ![Last commit](https://img.shields.io/github/last-commit/beingcrazyasalways/echo-ai-assistant?style=flat-square)
+
+**▶ Try it live:** https://beingcrazyasalways.github.io/echo-ai-assistant/ — no install, runs in your browser.
+
+![ECHO AI screenshot](docs/screenshot.webp)
+
+
 **Part of [The Builder's Atlas](https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects)** — Suryansh Thakur's playable portfolio. Workshop No. 1 of 8.
 
 A working front-end demo of an AI-style work assistant that helps you capture tasks, understand what to do next, and plan a realistic day — without burning out. In the Atlas it is **The Dawn Desk**: a calm morning planner with a thin sunrise arc, a day-timeline ribbon, and soft rounded cards.
@@ -124,3 +131,10 @@ Front-end demo/rebuild of the ECHO AI capstone concept. Part of [The Builder's A
 ## License
 
 MIT — free to use, learn from and build on.
+
+## Engineering notes
+
+- Categorisation is transparent keyword scoring: each category earns a point per matched keyword and the highest score wins, with the matched keyword shown to the user — no black box.
+- Day ordering uses a priority weight plus an overdue boost (+20), so late tasks surface first without hiding everything else.
+- Stored data stays in canonical English; only display text localises (EN/JA), so switching language never corrupts user data.
+- State persists in `localStorage` with seeded sample tasks on first run; there is no backend and no network call.
